@@ -28,9 +28,13 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import requests
+import urllib3
 from fpdf import FPDF
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
+# Suppress InsecureRequestWarning for ngrok dev endpoints
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 log = logging.getLogger(__name__)
 
@@ -216,6 +220,7 @@ def get_fit_score(resume_text: str, job_description: str) -> FitScoreResult:
                 data=data,
                 headers=NGROK_HEADERS,
                 timeout=REQUEST_TIMEOUT,
+                verify=False,
             )
 
             if resp.status_code != 200:
@@ -265,14 +270,26 @@ def _parse_response(data: dict[str, Any]) -> FitScoreResult:
     # Take the first (and only) candidate result
     candidate = results[0]
 
-    skills_matched = [
-        m.get("jd_skill", m.get("resume_skill", ""))
-        for m in candidate.get("skill_matches", [])
-    ]
+    # Handle both new ("score") and old ("composite_score") field names
+    raw_score = candidate.get("score") or candidate.get("composite_score", 0.0)
+    log.info("Parsed fit score: %s (raw keys: %s)", raw_score, list(candidate.keys()))
+
+    # Handle both new ("matched_skills") and old ("skill_matches") field names
+    matched = candidate.get("matched_skills", [])
+    if not matched and candidate.get("skill_matches"):
+        matched = [
+            m.get("jd_skill", m.get("resume_skill", ""))
+            if isinstance(m, dict) else m
+            for m in candidate["skill_matches"]
+        ]
+
+    # Scale from 0-1 → 1-10:  0 maps to 1, 1 maps to 10
+    scaled_score = float(raw_score) * 9.0 + 1.0
+    scaled_score = min(max(scaled_score, 1.0), 10.0)  # clamp to [1, 10]
 
     return FitScoreResult(
-        fit_score=round(float(candidate.get("composite_score", 0.0)), 4),
-        skills_matched=skills_matched,
+        fit_score=round(scaled_score, 1),
+        skills_matched=matched,
         similarity_score=round(float(candidate.get("semantic_score", 0.0)), 4),
         decision=candidate.get("decision", "UNKNOWN"),
         missing_critical=candidate.get("missing_critical", []),
@@ -287,6 +304,7 @@ def check_external_health() -> dict[str, Any]:
     try:
         resp = _session.get(
             HEALTH_ENDPOINT, headers=NGROK_HEADERS, timeout=10,
+            verify=False,
         )
         if resp.status_code == 200:
             _record_success()

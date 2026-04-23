@@ -63,7 +63,7 @@ export default function CandidateModal({ candidate, onClose }) {
             <ScoreCard
               icon={<Target className="w-4 h-4 text-brand-400" />}
               label="Fit Score"
-              value={`${fit_score.toFixed(1)} / 10`}
+              value={fit_score === 0 ? 'N/A' : `${fit_score.toFixed(1)} / 10`}
             />
             <ScoreCard
               icon={<ShieldCheck className={`w-4 h-4 ${riskColor}`} />}

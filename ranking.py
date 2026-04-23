@@ -45,13 +45,15 @@ class RankedCandidate:
 def compute_final_score(fit_score: float, risk_score: float) -> float:
     """Weighted combination: higher is better.
 
-    ``fit_score``  — higher means better job fit   (0-1)
+    ``fit_score``  — higher means better job fit   (0-10)
     ``risk_score`` — higher means *more* risk      (0-1)
 
-    We invert risk so that low-risk candidates score higher.
+    We normalise fit_score to 0-1 internally and invert risk
+    so that low-risk candidates score higher.
     """
+    fit_norm = fit_score / 10.0   # normalise 1-10 → 0-1
     return round(
-        (FIT_WEIGHT * fit_score) + (RISK_WEIGHT * (1.0 - risk_score)),
+        (FIT_WEIGHT * fit_norm) + (RISK_WEIGHT * (1.0 - risk_score)),
         4,
     )
 

@@ -78,7 +78,8 @@ export default function CandidateCard({ candidate, onClick }) {
 }
 
 function ScoreBar({ icon, label, value, color, invert, bold }) {
-  const pct = Math.min((value / 10) * 100, 100);
+  const isNA = value === 0;
+  const pct = isNA ? 0 : Math.min((value / 10) * 100, 100);
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
@@ -86,7 +87,7 @@ function ScoreBar({ icon, label, value, color, invert, bold }) {
           {icon} {label}
         </span>
         <span className={`text-xs font-mono ${bold ? 'text-text-primary font-semibold' : 'text-text-muted'}`}>
-          {value.toFixed(1)} / 10
+          {isNA ? 'N/A' : `${value.toFixed(1)} / 10`}
         </span>
       </div>
       <div className="h-1.5 rounded-full bg-surface-alt overflow-hidden">

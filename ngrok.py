@@ -61,7 +61,9 @@ if st.button("Screen", type="primary", disabled=not (pdf_files and prompt.strip(
                         for i, r in enumerate(results, 1):
                             decision = r.get("decision", "")
                             emoji = {"PASS": "✅", "MAYBE": "🟡", "REJECT": "❌"}.get(decision, "❓")
-                            with st.expander(f"#{i}  {r.get('name') or r.get('filename', 'Unknown')}  —  {emoji} {decision}  |  Score: {r.get('composite_score', 0):.3f}"):
+                            # Scale 0-1 scores to 1-10 for display
+                            def to_10(v): return round(float(v) * 9 + 1, 1)
+                            with st.expander(f"#{i}  {r.get('name') or r.get('filename', 'Unknown')}  —  {emoji} {decision}  |  Fit Score: {to_10(r.get('composite_score', 0))}/10"):
                                 col1, col2 = st.columns(2)
                                 with col1:
                                     st.write(f"📄 `{r.get('filename', '')}`")
@@ -70,10 +72,10 @@ if st.button("Screen", type="primary", disabled=not (pdf_files and prompt.strip(
                                     st.write(f"🎓 {r.get('edu_detail') or '—'}")
                                     st.write(f"⏳ Experience: {r.get('exp_years', 0)} yrs")
                                 with col2:
-                                    st.write(f"**Composite:**  {r.get('composite_score', 0):.3f}")
-                                    st.write(f"**Semantic:**   {r.get('semantic_score', 0):.3f}")
-                                    st.write(f"**BERT skill:** {r.get('bert_skill_score', 0):.3f}")
-                                    st.write(f"**BoW:**        {r.get('bow_score', 0):.3f}")
+                                    st.write(f"**Fit Score:**  {to_10(r.get('composite_score', 0))}/10")
+                                    st.write(f"**Semantic:**   {to_10(r.get('semantic_score', 0))}/10")
+                                    st.write(f"**BERT skill:** {to_10(r.get('bert_skill_score', 0))}/10")
+                                    st.write(f"**BoW:**        {to_10(r.get('bow_score', 0))}/10")
                                 if r.get("skill_matches"):
                                     st.write(f"**✅ Matched skills:** {', '.join(m['jd_skill'] for m in r['skill_matches'])}")
                                 if r.get("missing_critical"):

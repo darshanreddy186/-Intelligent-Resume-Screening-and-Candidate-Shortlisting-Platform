@@ -336,13 +336,15 @@ async def rank_candidates_endpoint(
 
     # ── Build response with explanations ──
     def to_1_to_10(val: float) -> float:
+        """Convert a 0-1 score to the 1-10 display scale."""
         return max(1.0, round(val * 10, 1))
 
     def _build_response_list(cand_list):
         res = []
         for c in cand_list:
             ctx_data = context_map.get(c.id, {})
-            fit_10 = to_1_to_10(c.fit_score)
+            # fit_score is already on 1-10 scale from the external API
+            fit_10 = round(c.fit_score, 1)
             risk_10 = to_1_to_10(c.risk_score)
             final_10 = to_1_to_10(c.final_score)
 

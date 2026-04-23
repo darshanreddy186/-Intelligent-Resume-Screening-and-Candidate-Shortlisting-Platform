@@ -92,16 +92,16 @@ class FitScoreResponse(BaseModel):
     """Structured fit-score result from the external DistilBERT API."""
 
     fit_score: float = Field(
-        ..., ge=0, le=1,
-        description="Composite candidate-job fit score (0-1).",
+        ..., ge=0, le=10,
+        description="Composite candidate-job fit score (0-10).",
     )
     skills_matched: list[str] = Field(
         default_factory=list,
         description="Skills from the JD that matched the resume.",
     )
     similarity_score: float = Field(
-        ..., ge=0, le=1,
-        description="Semantic similarity between resume and JD (0-1).",
+        ..., ge=0, le=10,
+        description="Semantic similarity between resume and JD (0-10).",
     )
     decision: str = Field(
         default="UNKNOWN",
@@ -170,7 +170,7 @@ class RankedCandidateResponse(BaseModel):
 
     rank: int = Field(..., ge=1, description="1-based rank (1 = best).")
     id: str
-    fit_score: float = Field(..., ge=1, le=10)
+    fit_score: float = Field(..., ge=0, le=10)
     risk_score: float = Field(..., ge=1, le=10)
     final_score: float = Field(
         ..., ge=1, le=10,
